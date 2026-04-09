@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS Department</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+body{background:#0f172a;color:#fff}
+
+header{
+position:fixed;width:100%;top:0;
+display:flex;justify-content:space-between;
+padding:15px 40px;
+background:rgba(0,0,0,0.6);
+backdrop-filter:blur(10px)
+}
+
+header h1{color:#38bdf8}
+nav a{margin:0 10px;color:white;text-decoration:none}
+
+.hero{
+height:100vh;
+display:flex;flex-direction:column;
+justify-content:center;align-items:center;
+text-align:center
+}
+
+.hero h2{
+font-size:50px;
+background:linear-gradient(90deg,#38bdf8,#6366f1);
+-webkit-background-clip:text;
+color:transparent
+}
+
+section{padding:80px 40px}
+
+/* NOTICE */
+.notice-board{
+background:#020617;
+padding:30px;
+border-radius:15px
+}
+
+.notice{
+background:linear-gradient(135deg,#1e293b,#0f172a);
+padding:20px;
+margin:15px 0;
+border-radius:15px;
+border-left:5px solid #38bdf8;
+position:relative;
+}
+
+.delete-btn{
+position:absolute;
+top:10px;
+right:10px;
+background:red;
+border:none;
+color:white;
+padding:5px 10px;
+border-radius:10px;
+cursor:pointer;
+}
+
+.file-btn{
+display:inline-block;
+margin-top:10px;
+padding:8px 15px;
+background:linear-gradient(90deg,#38bdf8,#6366f1);
+border-radius:20px;
+color:white;
+text-decoration:none;
+}
+
+input,textarea{
+width:100%;
+padding:10px;
+margin:10px 0;
+border:none;
+border-radius:10px
+}
+
+.btn{
+padding:10px 20px;
+border:none;
+border-radius:20px;
+background:linear-gradient(90deg,#38bdf8,#6366f1);
+color:white;
+cursor:pointer
+}
+
+footer{margin-top:40px}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Computer Science Department</h1>
+<nav>
+<a href="#home">Home</a>
+<a href="#notice">Notices</a>
+<a href="https://assignmentportal.infinityfreeapp.com">Portal</a>
+</nav>
+</header>
+
+<section class="hero" id="home">
+<h2>Department of Computer Science</h2>
+<p>Smart Notice System 🔔</p>
+<button class="btn" onclick="login()">Admin Login</button>
+</section>
+
+<section id="notice">
+<h2>📢 Department Notices</h2>
+
+<div class="notice-board">
+
+<div id="adminPanel" style="display:none;">
+<h3>Admin Panel</h3>
+<input type="text" id="title" placeholder="Notice Title">
+<textarea id="message" placeholder="Write notice..."></textarea>
+
+<!-- FILE PATH INPUT -->
+<input type="text" id="fileLink" placeholder="Enter file path (e.g. files/linux.pdf)">
+
+<button class="btn" onclick="addNotice()">Post Notice</button>
+</div>
+
+<h3>Latest Notices</h3>
+<div id="noticeList"></div>
+
+</div>
+</section>
+
+<footer>
+  <div style="padding:30px 40px;background:#020617;border-top:1px solid #1e293b;">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;">
+      <div>
+        <h3 style="color:#38bdf8">Computer Science Department</h3>
+        <p style="max-width:300px;color:#94a3b8;">Empowering students with modern tech skills.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <p><a href="#home" style="color:#94a3b8">Home</a></p>
+        <p><a href="#notice" style="color:#94a3b8">Notices</a></p>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:20px;color:#64748b;">
+      © 2026 Developed by Akash Narayankar | Department Of Computer Science Dr.Ghali College Gadhinglaj
+    </div>
+  </div>
+</footer>
+
+<script>
+let isAdmin=false
+
+function login(){
+  let pass=prompt("Enter Admin Password")
+  if(pass==="admin123"){
+    isAdmin=true
+    document.getElementById('adminPanel').style.display='block'
+    displayNotices()
+  }else{
+    alert("Wrong Password")
+  }
+}
+
+function addNotice(){
+  if(!isAdmin) return
+
+  let title=document.getElementById('title').value
+  let msg=document.getElementById('message').value
+  let file=document.getElementById('fileLink').value
+
+  if(title===""||msg===""){
+    alert("Fill all fields")
+    return
+  }
+
+  let notice={
+    id:Date.now(),
+    title,
+    message:msg,
+    file,
+    date:new Date().toLocaleString()
+  }
+
+  let notices=JSON.parse(localStorage.getItem('notices'))||[]
+  notices.unshift(notice)
+  localStorage.setItem('notices',JSON.stringify(notices))
+
+  displayNotices()
+}
+
+function deleteNotice(id){
+  if(!isAdmin) return
+
+  let notices=JSON.parse(localStorage.getItem('notices'))||[]
+  notices=notices.filter(n=>n.id!==id)
+  localStorage.setItem('notices',JSON.stringify(notices))
+
+  displayNotices()
+}
+
+function displayNotices(){
+  let notices=JSON.parse(localStorage.getItem('notices'))||[]
+  let list=document.getElementById('noticeList')
+  list.innerHTML=""
+
+  notices.forEach(n=>{
+    let div=document.createElement('div')
+    div.className='notice'
+
+    let deleteBtn = isAdmin 
+      ? `<button class='delete-btn' onclick='deleteNotice(${n.id})'>Delete</button>` 
+      : ''
+
+    let fileLink = n.file 
+      ? `<a class='file-btn' href='${n.file}' target='_blank'>📄 View Attachment</a>` 
+      : ''
+
+    div.innerHTML=`
+      ${deleteBtn}
+      <h3 style="color:#38bdf8;">📢 ${n.title}</h3>
+      <p>${n.message}</p>
+      ${fileLink}
+      <small style="color:#94a3b8;">🕒 ${n.date}</small>
+    `
+
+    list.appendChild(div)
+  })
+}
+
+displayNotices()
+</script>
+
+</body>
+</html>
